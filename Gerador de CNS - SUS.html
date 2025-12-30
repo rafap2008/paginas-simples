@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerador de CNS - SUS</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6f8;
+            padding: 40px;
+        }
+
+        .container {
+            background: #fff;
+            padding: 25px;
+            max-width: 500px;
+            margin: auto;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px;
+            width: 100%;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .resultado {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .ok {
+            color: green;
+        }
+
+        .erro {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Gerador de CNS (Provisório)</h2>
+
+    <button onclick="gerar()">Gerar CNS válido</button>
+
+    <input type="text" id="cnsGerado" placeholder="CNS gerado" readonly>
+
+    <hr>
+
+    <h3>Validar CNS</h3>
+    <input type="text" id="cnsValidar" placeholder="Digite o CNS">
+    <button onclick="validar()">Validar</button>
+
+    <div id="resultado" class="resultado"></div>
+</div>
+
+<script>
+    function gerarCNS() {
+        const pesos = [15,14,13,12,11,10,9,8,7,6,5,4,3,2,1];
+        let cns = [];
+
+        // Primeiro dígito: 7, 8 ou 9
+        cns.push([7,8,9][Math.floor(Math.random() * 3)]);
+
+        // Próximos 13 dígitos
+        for (let i = 1; i < 14; i++) {
+            cns.push(Math.floor(Math.random() * 10));
+        }
+
+        // Soma parcial (sem último dígito)
+        let soma = 0;
+        for (let i = 0; i < 14; i++) {
+            soma += cns[i] * pesos[i];
+        }
+
+        const resto = soma % 11;
+        const digitoFinal = (11 - resto) % 11;
+
+        // Se o dígito final for inválido, gera novamente
+        if (digitoFinal === 10) {
+            return gerarCNS();
+        }
+
+        cns.push(digitoFinal);
+        return cns.join('');
+    }
+
+    function validarCNS(cns) {
+        if (!/^[789]\d{14}$/.test(cns))
+            return false;
+
+        const pesos = [15,14,13,12,11,10,9,8,7,6,5,4,3,2,1];
+        let soma = 0;
+
+        for (let i = 0; i < 15; i++) {
+            soma += parseInt(cns.charAt(i)) * pesos[i];
+        }
+
+        return (soma % 11) === 0;
+    }
+
+    function gerar() {
+        document.getElementById('cnsGerado').value = gerarCNS();
+    }
+
+    function validar() {
+        const cns = document.getElementById('cnsValidar').value;
+        const resultado = document.getElementById('resultado');
+
+        if (validarCNS(cns)) {
+            resultado.textContent = 'CNS VÁLIDO';
+            resultado.className = 'resultado ok';
+        } else {
+            resultado.textContent = 'CNS INVÁLIDO';
+            resultado.className = 'resultado erro';
+        }
+    }
+</script>
+
+</body>
+</html>
